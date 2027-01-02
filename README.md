@@ -1,5 +1,7 @@
 # minurl
 
+[![codecov](https://codecov.io/gh/min0625/minurl/branch/main/graph/badge.svg)](https://codecov.io/gh/min0625/minurl)
+
 A short URL service written in Go. It creates, fetches, and redirects short URLs, backed by
 SQLite, PostgreSQL, or MySQL.
 

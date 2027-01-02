@@ -37,8 +37,9 @@ jobs:
           path: |
             ~/go/pkg/mod
             ~/.cache/go-build
-          key: go-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
-          restore-keys: go-${{ runner.os }}-
+          # Separate from Coverage, which builds the packages with coverage instrumentation.
+          key: go-check-${{ runner.os }}-${{ hashFiles('go.mod', 'go.sum', 'mise.toml') }}
+          restore-keys: go-check-${{ runner.os }}-
 
       # HEAD^ is main before the change, for a pull request and for a squash merge.
       - name: Run check

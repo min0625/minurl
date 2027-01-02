@@ -65,6 +65,15 @@ lint: check-rev
 test:
 	INTEGRATION_TEST=$(INTEGRATION_TEST) go test $(GO_TEST_FLAGS) ./...
 
+.PHONY: cover
+cover:
+	INTEGRATION_TEST=$(INTEGRATION_TEST) go test -race -covermode=atomic -coverpkg=./... -coverprofile=coverage.out ./...
+	go tool cover -func=coverage.out
+
+.PHONY: cover-html
+cover-html: cover
+	go tool cover -html=coverage.out -o coverage.html
+
 .PHONY: check-tidy
 check-tidy:
 	go mod tidy -diff

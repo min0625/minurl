@@ -11,7 +11,7 @@
 # Coverage output
 *.out
 *.coverprofile
-coverage.*
+coverage.html
 profile.cov
 
 # Build output

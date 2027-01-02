@@ -51,6 +51,8 @@ go run ./cmd/minurl
 | `make fix` | `go mod tidy`, golangci-lint auto-fix, `go mod tidy` again, then `make lint` |
 | `make lint` | `golangci-lint config verify` + `golangci-lint run --new-from-rev=$(NEW_FROM_REV)` (aborts early if the rev is invalid) |
 | `make test` | `go test -race -failfast ./...`, with `INTEGRATION_TEST` passed through to the tests |
+| `make cover` | `go test -race` with coverage of all packages (`coverage.out`) and a per-function summary; also takes `INTEGRATION_TEST` |
+| `make cover-html` | `make cover`, then write `coverage.html` |
 | `make check-tidy` | `go mod tidy -diff` (fails when `go.mod`/`go.sum` are stale) |
 | `make check` | Every prek hook over all files (tidy diff + lint + test included) |
 | `make gen` | Regenerate OpenAPI docs **and** Kiota Go client |
@@ -93,6 +95,8 @@ are manual. `min_version` in `mise.toml` is the oldest mise release that reads t
 
 - `check.yml`: `make ci` with the integration tests, on pull requests and `main` (the `main` run
   fills the Go cache that pull requests read)
+- `coverage.yml`: `make cover` with the integration tests and Codecov upload, on pull requests, `main`
+  and `v*` tags (needs the `CODECOV_TOKEN` secret)
 - `codeql.yml`: CodeQL analysis for Go and the workflow files
 - `verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`
 - `release.yml`: builds and pushes the Docker image on a `v*` tag
