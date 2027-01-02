@@ -14,7 +14,7 @@ This document is the canonical reference for development workflow, coding conven
 - [`prek`](https://prek.j178.dev/) — runs the git hooks and `make check`; install via `mise install`
 - [`kiota`](https://learn.microsoft.com/en-us/openapi/kiota/) CLI — required by `make gen`, `make kiota`, and `make ci`
 
-Install all tools at once with:
+Install all tools at once with (this also installs `gitleaks`, which the git hooks need):
 
 ```bash
 mise install
@@ -23,8 +23,12 @@ mise install
 Then install the git hooks (the devcontainer's `post_create.sh` does this for you):
 
 ```bash
-prek install --overwrite --prepare-hooks
+prek install --allow-missing-config
 ```
+
+Prefix it with `mise exec --` if mise is not activated in your shell. If an older setup already
+installed hooks with upstream `pre-commit`, add `--overwrite`: prek otherwise keeps running them, and
+`pre-commit` cannot read this config.
 
 ## Development Setup
 
@@ -75,6 +79,41 @@ same invocation CI uses:
 ```bash
 make ci NEW_FROM_REV=origin/main INTEGRATION_TEST=1 VERBOSE=1
 ```
+
+## Tools, CI and Git Hooks
+
+**Tool versions** are pinned in [mise.toml](mise.toml) and their checksums in [mise.lock](mise.lock).
+To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI
+installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades
+are manual. `min_version` in `mise.toml` is the oldest mise release that reads the format of
+`mise.lock`; older releases install tools without checking the checksums. Raise it when
+`mise lock --upgrade` moves the file to a newer format.
+
+**Workflows:**
+
+- `check.yml`: `make ci` with the integration tests, on pull requests and `main` (the `main` run
+  fills the Go cache that pull requests read)
+- `codeql.yml`: CodeQL analysis for Go and the workflow files
+- `verify-lockfile.yml`: `actions.lock` verification on pull requests and `main`
+- `release.yml`: builds and pushes the Docker image on a `v*` tag
+
+After changing any `uses:`, or adding or renaming a workflow, run `gh actions-lock` and commit
+`.github/workflows/actions.lock`; never edit that file by hand. It needs `gh auth login`. The dev
+container installs it; elsewhere, run `gh extension install github/gh-actions-lock` once.
+
+Dependabot ([.github/dependabot.yml](.github/dependabot.yml)) opens monthly pull requests for action
+updates: one for all minor and patch updates, and one for each major update. Each also updates
+`actions.lock`.
+
+**Git hooks:** prek runs the hooks in [.pre-commit-config.yaml](.pre-commit-config.yaml) on every
+commit, and `make check` runs them over all files.
+
+- A hook must never call `make check`, because that runs prek again.
+- Install the tools that hooks need with mise, so that CI caches them. CI does not cache remote hook
+  repositories.
+- Do not edit files until a commit finishes: prek takes unstaged edits out of the working tree while
+  the hooks run, and an edit saved in that time can be lost for good. If a commit was killed and
+  unstaged edits are missing, restore them with `git apply ~/.cache/prek/patches/<file>.patch`.
 
 ## Architecture
 

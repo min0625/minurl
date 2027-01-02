@@ -14,7 +14,7 @@ KIOTA_DIR ?= pkg/kiota/go/gen/client
 BIN_DIR ?= bin
 OUT_BINARY ?= $(BIN_DIR)/minurl
 VERBOSE ?= 0
-# Set INTEGRATION_TEST=1 to also run PostgreSQL integration tests (requires Docker).
+# Set INTEGRATION_TEST=1 to also run the PostgreSQL and MySQL integration tests (requires Docker).
 INTEGRATION_TEST ?= 0
 
 GO_TEST_FLAGS := -race -failfast
@@ -40,17 +40,15 @@ build:
 	mkdir -p $(BIN_DIR)
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o $(OUT_BINARY) ./cmd/minurl
 
-# An unresolvable rev is not silent: golangci-lint warns, reports every issue, and
-# exits 1. This guard is for the message, not the exit code.
+# golangci-lint also fails on an unknown revision, but it reports every issue in the repository. This
+# guard gives a clear message instead.
 .PHONY: check-rev
 check-rev:
 	@git rev-parse --verify --quiet '$(NEW_FROM_REV)^{commit}' >/dev/null || \
 		{ echo "NEW_FROM_REV=$(NEW_FROM_REV) is not a valid revision" >&2; exit 1; }
 
-# Tidy first: a stale go.mod fails typecheck, which is reported past --new-from-rev
-# while every other linter falls silent -- so --fix would quietly repair nothing.
-# Tidy again after: exptostd rewrites x/exp imports to stdlib and strips a require.
-# The closing lint reports whatever --fix could not repair.
+# Tidy first: a stale go.mod fails the type check, and then --fix repairs nothing. Tidy again after:
+# exptostd can replace the last x/exp import. The final lint reports what --fix could not repair.
 .PHONY: fix
 fix: check-rev
 	go mod tidy
@@ -71,15 +69,13 @@ test:
 check-tidy:
 	go mod tidy -diff
 
-# The full gate: every hook in .pre-commit-config.yaml -- check-tidy, lint and test
-# included -- over every tracked file, i.e. what `git commit` runs but repo-wide.
-# NEW_FROM_REV, INTEGRATION_TEST and VERBOSE given on the command line reach the
-# nested makes through MAKEFLAGS, which prek's subprocesses inherit; without
-# NEW_FROM_REV lint falls back to HEAD and reports nothing on CI's clean checkout.
+# NEW_FROM_REV, INTEGRATION_TEST and VERBOSE given on the command line reach the `make lint` and
+# `make test` hooks through MAKEFLAGS.
 .PHONY: check
 check:
 	prek run --all-files --show-diff-on-failure
 
+# Also checks that the generated files are up to date.
 .PHONY: ci
 ci: check gen
 	git diff --exit-code

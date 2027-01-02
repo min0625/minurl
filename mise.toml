@@ -1,5 +1,8 @@
+min_version = "2026.11.15" # oldest release that reads format 5 of mise.lock
+
 [tools]
-go = "1.26.8"
-golangci-lint = "2.13.1"
-prek = "0.4.6"
-kiota = "1.31.1"
+gitleaks = "8.30.1"
+go = "1.27.5"
+golangci-lint = "2.16.0"
+"github:microsoft/kiota" = "1.31.1" # the default aqua backend does not support linux-arm64
+prek = "0.6.1"
