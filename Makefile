@@ -78,6 +78,13 @@ cover-html: cover
 check-tidy:
 	go mod tidy -diff
 
+# The Dockerfile cannot read go.mod, and CI does not build the image on pull requests.
+.PHONY: check-go-version
+check-go-version:
+	@mod=$$(sed -n 's/^go //p' go.mod); image=$$(sed -n 's/^FROM golang:\([0-9.]*\).*/\1/p' Dockerfile); \
+	[ -n "$$mod" ] && [ "$$mod" = "$$image" ] || \
+		{ echo "Go versions differ: go.mod has '$$mod', Dockerfile has '$$image'" >&2; exit 1; }
+
 # NEW_FROM_REV, INTEGRATION_TEST and VERBOSE given on the command line reach the `make lint` and
 # `make test` hooks through MAKEFLAGS.
 .PHONY: check

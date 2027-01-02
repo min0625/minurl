@@ -48,6 +48,13 @@ repos:
         always_run: true
         pass_filenames: false
 
+      - id: check-go-version
+        name: check-go-version
+        entry: make check-go-version
+        language: system
+        always_run: true
+        pass_filenames: false
+
       - id: lint
         name: lint
         entry: make lint

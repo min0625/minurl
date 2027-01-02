@@ -55,7 +55,7 @@ curl -i "http://localhost:8888/api/v1/urls/<id>:redirect"
 
 ## Overview
 
-- Go 1.27.5, module `github.com/min0625/minurl`, entry point `cmd/minurl/main.go`
+- Go module `github.com/min0625/minurl` (Go version: [go.mod](go.mod)), entry point `cmd/minurl/main.go`
 - Runs the HTTP API on `:8888` by default; CLI subcommands `openapi`, `version`, `healthcheck` (Cobra)
 - Storage backend selected by the `--storage-dsn` scheme: `sqlite3://`, `postgres://`, or `mysql://`.
   Both short URL records and the ID counter are persisted there
