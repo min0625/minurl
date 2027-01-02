@@ -8,7 +8,7 @@ This document is the canonical reference for development workflow, coding conven
 
 ## Prerequisites
 
-- Go 1.26.8+
+- Go 1.27.5+
 - Docker (for integration tests and container builds)
 - [`golangci-lint`](https://golangci-lint.run/) — install via `mise install` or follow the official docs
 - [`prek`](https://prek.j178.dev/) — runs the git hooks and `make check`; install via `mise install`
@@ -86,8 +86,9 @@ make ci NEW_FROM_REV=origin/main INTEGRATION_TEST=1 VERBOSE=1
 
 **Tool versions** are pinned in [mise.toml](mise.toml) and their checksums in [mise.lock](mise.lock).
 To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI
-installs with `--locked` and fails if they disagree. Dependabot does not cover mise, so these upgrades
-are manual. `min_version` in `mise.toml` is the oldest mise release that reads the format of
+installs with `--locked` and fails if they disagree. For Go, change `go.mod`, the `Dockerfile` and the
+versions in this file and the README too. Dependabot does not cover mise, so these upgrades are
+manual. `min_version` in `mise.toml` is the oldest mise release that reads the format of
 `mise.lock`; older releases install tools without checking the checksums. Raise it when
 `mise lock --upgrade` moves the file to a newer format.
 
