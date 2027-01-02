@@ -8,7 +8,7 @@ This document is the canonical reference for development workflow, coding conven
 
 ## Prerequisites
 
-- Go 1.27.5+
+- Go, at least the version in [go.mod](go.mod)
 - Docker (for integration tests and container builds)
 - [`golangci-lint`](https://golangci-lint.run/) — install via `mise install` or follow the official docs
 - [`prek`](https://prek.j178.dev/) — runs the git hooks and `make check`; install via `mise install`
@@ -54,6 +54,7 @@ go run ./cmd/minurl
 | `make cover` | `go test -race` with coverage of all packages (`coverage.out`) and a per-function summary; also takes `INTEGRATION_TEST` |
 | `make cover-html` | `make cover`, then write `coverage.html` |
 | `make check-tidy` | `go mod tidy -diff` (fails when `go.mod`/`go.sum` are stale) |
+| `make check-go-version` | Fails when `go.mod` and the `Dockerfile` name different Go versions |
 | `make check` | Every prek hook over all files (tidy diff + lint + test included) |
 | `make gen` | Regenerate OpenAPI docs **and** Kiota Go client |
 | `make openapi` | Regenerate OpenAPI docs only |
@@ -84,13 +85,14 @@ make ci NEW_FROM_REV=origin/main INTEGRATION_TEST=1 VERBOSE=1
 
 ## Tools, CI and Git Hooks
 
-**Tool versions** are pinned in [mise.toml](mise.toml) and their checksums in [mise.lock](mise.lock).
-To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and commit both files; CI
-installs with `--locked` and fails if they disagree. For Go, change `go.mod`, the `Dockerfile` and the
-versions in this file and the README too. Dependabot does not cover mise, so these upgrades are
-manual. `min_version` in `mise.toml` is the oldest mise release that reads the format of
-`mise.lock`; older releases install tools without checking the checksums. Raise it when
-`mise lock --upgrade` moves the file to a newer format.
+**Tool versions** are pinned in [mise.toml](mise.toml) and their checksums in
+[mise.lock](mise.lock). To upgrade a tool, change its version in `mise.toml`, run `mise lock`, and
+commit both files; CI installs with `--locked` and fails if they disagree. The Go version is not in
+`mise.toml`, because mise reads it from `go.mod`. To upgrade Go, change `go.mod` and the
+`Dockerfile`, then run `mise lock`; `make check-go-version` fails if the two files disagree.
+Dependabot does not cover mise, so these upgrades are manual. `min_version` in `mise.toml` is the
+oldest mise release that reads the format of `mise.lock`; older releases install tools without
+checking the checksums. Raise it when `mise lock --upgrade` moves the file to a newer format.
 
 **Workflows:**
 
