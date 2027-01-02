@@ -1,5 +1,7 @@
 # minurl
 
+[![codecov](https://codecov.io/gh/min0625/minurl/branch/main/graph/badge.svg)](https://codecov.io/gh/min0625/minurl)
+
 A short URL service written in Go. It creates, fetches, and redirects short URLs, backed by
 SQLite, PostgreSQL, or MySQL.
 
@@ -53,7 +55,7 @@ curl -i "http://localhost:8888/api/v1/urls/<id>:redirect"
 
 ## Overview
 
-- Go 1.26.8, module `github.com/min0625/minurl`, entry point `cmd/minurl/main.go`
+- Go 1.27.5, module `github.com/min0625/minurl`, entry point `cmd/minurl/main.go`
 - Runs the HTTP API on `:8888` by default; CLI subcommands `openapi`, `version`, `healthcheck` (Cobra)
 - Storage backend selected by the `--storage-dsn` scheme: `sqlite3://`, `postgres://`, or `mysql://`.
   Both short URL records and the ID counter are persisted there

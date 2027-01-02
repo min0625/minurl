@@ -1,4 +1,4 @@
-# AGENTS
+# Agent Guidelines
 
 Guidance for AI coding agents working in this repository. It is loaded into every session, so it
 keeps only what applies to most tasks. [CONTRIBUTING.md](CONTRIBUTING.md) is the canonical
@@ -29,6 +29,7 @@ MinURL is a Go short URL service: it creates, fetches, and redirects short URLs 
 | Add or change a `json` struct tag | [CONTRIBUTING — JSON struct tags](CONTRIBUTING.md#json-struct-tags) |
 | Add a package or decide where code goes | [CONTRIBUTING — Architecture](CONTRIBUTING.md#architecture) |
 | Finish any functional change | [CONTRIBUTING — Documentation Checklist](CONTRIBUTING.md#documentation-checklist) |
+| Upgrade a tool or a GitHub action, or change a workflow or git hook | [CONTRIBUTING — Tools, CI and Git Hooks](CONTRIBUTING.md#tools-ci-and-git-hooks) |
 | Commit, name a branch, or open a PR | [CONTRIBUTING — Branch and Commit Conventions](CONTRIBUTING.md#branch-and-commit-conventions) and [Pull Request Process](CONTRIBUTING.md#pull-request-process) |
 
 ## Rules That Hold on Every Task

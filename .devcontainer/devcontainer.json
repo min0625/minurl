@@ -1,26 +1,25 @@
- // For format details, see https://aka.ms/devcontainer.json.
 {
     "name": "Ubuntu",
-    // Or use a Dockerfile or Docker Compose file. More info: https://containers.dev/guide/dockerfile
     "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
-    // Features to add to the dev container. More info: https://containers.dev/features.
     "features": {
         "ghcr.io/devcontainers-extra/features/mise:1": {},
-        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {},
-        "ghcr.io/devcontainers/features/python:1": {},
-        "ghcr.io/devcontainers/features/node:2": {}
+        "ghcr.io/devcontainers/features/docker-outside-of-docker:1": {}
     },
     "remoteEnv": {
+        // The integration tests start containers on the Docker host, outside the dev container.
         "TESTCONTAINERS_HOST_OVERRIDE": "host.docker.internal"
     },
     "postCreateCommand": "bash .devcontainer/post_create.sh",
     "customizations": {
         "vscode": {
+            // Keep in sync with .vscode/extensions.json.
             "extensions": [
-             "golang.go",
-             "humao.rest-client",
-             "qwtel.sqlite-viewer",
-             "cweijan.vscode-postgresql-client2"
+                "golang.go",
+                "hverlin.mise-vscode",
+                "tamasfe.even-better-toml",
+                "humao.rest-client",
+                "qwtel.sqlite-viewer",
+                "cweijan.vscode-postgresql-client2"
             ]
         }
     }
